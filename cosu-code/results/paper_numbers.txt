@@ -1,0 +1,647 @@
+
+================================================================================================================
+SETTING  data and feature map  (Sec. 6.1; App. J 'Data', 'Feature map')
+================================================================================================================
+  dataset                                                femnist-imagenet-resnet18-layer2
+  n (private training records)                           279,306
+  features d / classes / parameters p = d x classes      128 / 10 / 1280
+  test records / validation records                      33,366 / 33,901
+  source                                                 FEMNIST digits (flwrlabs/femnist)
+  feature map (feature_mode)                             imagenet_resnet18_layer2
+  split seed                                             0
+  public writers / images (feature statistics only)      500 / 56,384
+  test writers / images                                  300 / 33,366
+  validation writers / images                            300 / 33,901
+  private writers / images                               2,480 / 279,306
+  all writers / images                                   3,580 / 402,957
+  users (one per private writer)                         2,480
+  records per writer: mean / median / min / max          112.6 / 118 / 11 / 134
+  largest writer / mean writer                           1.19
+
+================================================================================================================
+SETTING  model, constants and privacy parameters  (Sec. 6.2; App. J 'Model and constants', 'Privacy parameters')
+================================================================================================================
+  lambda' (selected on the validation writers)           0.01
+  lambda = lambda' n = m                                 2,793.06   (n = 279,306)
+  L = n/2 + lambda   /   eta = 1/L                       142,446.06   /   7.020e-06
+  M                                                      1.4142  (sqrt 2)
+  kappa = L/m = 1/(2 lambda') + 1                        51.00
+  c = 1 - 1/kappa                                        0.9804
+  p                                                      1280
+  public cap T_max = 10 kappa + 100                      610
+  T = training steps = cost of a retraining              200   = smallest number of steps within 0.1 point of the best validation accuracy reached below the public cap T_max = 610; validation accuracy 88.99 % at T, best 89.03 % at T = 300
+  T / kappa   and   c^T                                  3.9   and   1.9e-02
+  validation accuracy after ONE step / after T steps     79.5 % / 89.0 %   (training brings +9.4 points)
+  validation accuracy (%) along training, T: acc         0: 9.96  1: 79.54  2: 79.73  3: 79.89  4: 80.11  5: 80.31  6: 80.53  7: 80.75  8: 80.87  9: 81.07  10: 81.27  12: 81.67  15: 82.19  20: 83.07  25: 83.91  30: 84.66  40: 85.70  50: 86.56  60: 87.17  75: 87.80  100: 88.47  125: 88.78  150: 88.88  200: 88.99  250: 89.02  300: 89.03  400: 89.03  500: 89.03  600: 89.03  610: 89.03
+  delta = 1/n                                            3.580e-06
+  mu_bar for eps = 0.5 (exact conversion, used)          0.1333
+  mu_bar for eps = 0.5 (Lemma 1, sufficient, not used)   0.0989
+  K for K=0.1kappa                                       5 steps = 2.5% of T (T/K = 40.0), c^K = 0.906
+  K for K=0.3kappa                                       15 steps = 7.5% of T (T/K = 13.3), c^K = 0.743
+  K for K=0.6kappa                                       31 steps = 15.5% of T (T/K = 6.5), c^K = 0.541
+  K for K=kappa                                          51 steps = 25.5% of T (T/K = 3.9), c^K = 0.364
+  non-private test accuracy (T steps, no noise)          88.4 %
+  exact retraining after the last request                88.3 %
+  requests / runs                                        100 / five
+
+================================================================================================================
+HYPERPARAMETERS  selection of lambda' and T for CoSU  (App. J 'Hyperparameter selection')
+================================================================================================================
+  used by                                                all experiments, X1 writers, X2 Zipf(4), X2 Zipf(3), X2 Zipf(2.5), X3 eps_r on demand, X3 all at eps_min
+  lambda' grid                                           {0.001, 0.003, 0.01, 0.03, 0.1, 0.3}
+  protocol                                               CoSU on a separate stream of 30 requests, fixed budget of K = 50 steps per request for every lambda', 3 noise draws in one batch; criterion: validation accuracy averaged over the requests and the draws; among the values within 0.5 point of the best, the largest lambda' is selected
+  training length                                        T(lambda') is measured: smallest number of steps within 0.1 point of the best validation accuracy of training without noise, below T_max = 10 kappa + 100
+
+  validation accuracy (%), one line per lambda'; * = selected (criterion: CoSU mean over requests)
+      lambda'    kappa    T_max        T  after 1 step  after T steps  after T_max steps   K_tune  CoSU mean over requests  std over draws  CoSU last request
+        0.001      501     5110     1000         79.54          94.11              94.19       50                    66.37            0.25              60.63
+        0.003   167.67     1776      500         79.54          92.28              92.32       50                    81.28            0.80              78.54
+         0.01       51      610      200         79.54          88.99              89.03       50                   88.11*            0.18              88.03
+         0.03    17.67      276       75         79.54          84.70              84.75       50                    84.72            0.02              84.73
+          0.1        6      160       25         79.54          81.27              81.35       50                    81.35            0.00              81.35
+          0.3     2.67      126        7         79.54          80.07              80.15       50                    80.15            0.00              80.15
+
+  selected lambda' / kappa                               0.01 / 51.00
+  selected T                                             200   = smallest number of steps within 0.1 point of the best validation accuracy reached below the public cap T_max = 610; validation accuracy 88.99 % at T, best 89.03 % at T = 300
+  K of the selection stream                              50 steps = 0.98 kappa = 25.0% of T
+  validation accuracy, mean over the requests            88.11 % +- 0.18 over 3 draws
+  validation accuracy after training / last request      88.99 % / 88.03 %
+  other values, by decreasing accuracy                   0.03: 84.72 %, 0.1: 81.35 %, 0.003: 81.28 %, 0.3: 80.15 %, 0.001: 66.37 %
+
+  validation accuracy (%) of training without noise along T, for every lambda' (T: acc; > = selected T)
+    lambda' = 0.001  0: 9.96  1: 79.54  2: 79.73  3: 79.89  4: 80.12  5: 80.33  6: 80.55  7: 80.76  8: 80.93  9: 81.12  10: 81.33  12: 81.78  15: 82.35  20: 83.42  25: 84.39  30: 85.25  40: 86.61  50: 87.71  60: 88.58  75: 89.52  100: 90.56  125: 91.23  150: 91.72  200: 92.40  250: 92.86  300: 93.12  400: 93.50  500: 93.71  600: 93.83  750: 93.99  >1000: 94.11  1250: 94.17  1500: 94.18  2000: 94.19  2500: 94.19  3000: 94.19  4000: 94.19  5000: 94.19  5110: 94.19
+    lambda' = 0.003  0: 9.96  1: 79.54  2: 79.73  3: 79.89  4: 80.12  5: 80.32  6: 80.54  7: 80.76  8: 80.91  9: 81.12  10: 81.32  12: 81.76  15: 82.29  20: 83.35  25: 84.26  30: 85.12  40: 86.36  50: 87.45  60: 88.28  75: 89.22  100: 90.12  125: 90.75  150: 91.12  200: 91.63  250: 91.95  300: 92.08  400: 92.20  >500: 92.28  600: 92.30  750: 92.31  1000: 92.32  1250: 92.32  1500: 92.32  1776: 92.32
+    lambda' = 0.01   0: 9.96  1: 79.54  2: 79.73  3: 79.89  4: 80.11  5: 80.31  6: 80.53  7: 80.75  8: 80.87  9: 81.07  10: 81.27  12: 81.67  15: 82.19  20: 83.07  25: 83.91  30: 84.66  40: 85.70  50: 86.56  60: 87.17  75: 87.80  100: 88.47  125: 88.78  150: 88.88  >200: 88.99  250: 89.02  300: 89.03  400: 89.03  500: 89.03  600: 89.03  610: 89.03
+    lambda' = 0.03   0: 9.96  1: 79.54  2: 79.73  3: 79.87  4: 80.09  5: 80.27  6: 80.48  7: 80.66  8: 80.81  9: 80.96  10: 81.12  12: 81.44  15: 81.87  20: 82.46  25: 82.95  30: 83.45  40: 83.99  50: 84.38  60: 84.57  >75: 84.70  100: 84.73  125: 84.75  150: 84.75  200: 84.75  250: 84.75  276: 84.75
+    lambda' = 0.1    0: 9.96  1: 79.54  2: 79.71  3: 79.83  4: 80.03  5: 80.16  6: 80.30  7: 80.44  8: 80.55  9: 80.66  10: 80.76  12: 80.84  15: 81.05  20: 81.18  >25: 81.27  30: 81.32  40: 81.34  50: 81.35  60: 81.35  75: 81.35  100: 81.35  125: 81.35  150: 81.35  160: 81.35
+    lambda' = 0.3    0: 9.96  1: 79.54  2: 79.68  3: 79.76  4: 79.85  5: 79.96  6: 80.02  >7: 80.07  8: 80.09  9: 80.12  10: 80.12  12: 80.14  15: 80.15  20: 80.15  25: 80.15  30: 80.15  40: 80.15  50: 80.15  60: 80.15  75: 80.15  100: 80.15  125: 80.15  126: 80.15
+
+================================================================================================================
+TABLE  tab:lambda-tuning  (new table: validation accuracy for every lambda')
+================================================================================================================
+\begin{table}[t]
+\centering
+\caption{Selection of $\lambda'$ on the validation writers. For every $\lambda'$, the training length $T$ is
+the smallest number of steps whose validation accuracy, without noise, is within $0.1$ point of the best
+accuracy reached below $T_{\max}=10\kappa+100$; CoSU is then run on a separate stream of
+$30$ requests with $K=50$ steps per request. Validation accuracy (\%) after one step, after $T$ steps, after $T_{\max}$ steps and averaged over the requests (mean over three noise draws). We select the largest $\lambda'$ within $0.5$ point of the best (in bold).}
+\label{tab:lambda-tuning}
+\begin{tabular}{lccccccc}
+\toprule
+$\lambda'$ & $\kappa$ & $T_{\max}$ & $T$ & one step & $T$ steps & $T_{\max}$ steps & over requests \\
+\midrule
+0.001 & 501.0 & 5{,}110 & 1{,}000 & 79.5 & 94.1 & 94.2 & 66.4 \\
+0.003 & 167.7 & 1{,}776 & 500 & 79.5 & 92.3 & 92.3 & 81.3 \\
+\textbf{0.01} & 51.0 & 610 & 200 & 79.5 & 89.0 & 89.0 & \textbf{88.1} \\
+0.03 & 17.7 & 276 & 75 & 79.5 & 84.7 & 84.7 & 84.7 \\
+0.1 & 6.0 & 160 & 25 & 79.5 & 81.3 & 81.3 & 81.3 \\
+0.3 & 2.7 & 126 & 7 & 79.5 & 80.1 & 80.1 & 80.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+================================================================================================================
+HYPERPARAMETERS  DP learners: validation accuracy of every configuration  (App. J 'Hyperparameter selection')
+================================================================================================================
+
+  [Writers (X1)]  DP learners, validation accuracy (%), mean over 3 draw(s); eps = 0.5; largest user g_max = 134; lambda' grid {0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1}; g_0 grid {8, 17, 34, 67}; * = selected
+      lambda'    kappa    T_max        T  DP largest  DP g0=8  DP g0=17  DP g0=34  DP g0=67
+        0.001      501     5110     1000       63.80    81.96     80.27     78.21     72.60
+        0.003   167.67     1776      500       71.74    77.85     80.33    82.33*     79.93
+         0.01       51      610      200       78.43    75.30     77.28     79.15     82.02
+         0.03    17.67      276       75      78.86*    77.66     75.74     76.94     79.37
+          0.1        6      160       25       75.87    76.67     76.67     77.27     77.23
+          0.3     2.67      126        7       75.25    76.87     77.30     76.48     76.22
+            1      1.5      115        2       72.74    74.56     76.71     76.90     76.97
+    selected  DP largest group  lambda' = 0.03, T = 75, validation 78.86 %
+    selected  DP bounded        lambda' = 0.003, T = 500, g_0 = 34, validation 82.33 %
+
+  [Zipf(4) (X2)]  DP learners, validation accuracy (%), mean over 3 draw(s); eps = 0.5; largest user g_max = 375; lambda' grid {0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1}; g_0 grid {8, 17, 34, 67, 134, 268}; * = selected
+      lambda'    kappa    T_max        T  DP largest  DP g0=8  DP g0=17  DP g0=34  DP g0=67  DP g0=134  DP g0=268
+        0.001      501     5110     1000       42.66    80.48     78.80     76.32     70.80      65.22      47.36
+        0.003   167.67     1776      500       42.15    76.67     78.98    80.93*     78.26      71.83      51.11
+         0.01       51      610      200       48.90    74.66     76.35     77.66     80.71      75.95      60.32
+         0.03    17.67      276       75       53.82    76.89     75.01     75.75     78.34      75.83      63.85
+          0.1        6      160       25      56.78*    76.05     76.14     76.34     76.31      74.67      64.17
+          0.3     2.67      126        7       55.79    76.82     76.68     75.64     75.29      77.50      63.54
+            1      1.5      115        2       52.70    74.21     76.25     76.21     76.18      73.04      66.94
+    selected  DP largest group  lambda' = 0.1, T = 25, validation 56.78 %
+    selected  DP bounded        lambda' = 0.003, T = 500, g_0 = 34, validation 80.93 %
+
+  [Zipf(3) (X2)]  DP learners, validation accuracy (%), mean over 3 draw(s); eps = 0.5; largest user g_max = 386; lambda' grid {0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1}; g_0 grid {8, 17, 34, 67, 134, 268}; * = selected
+      lambda'    kappa    T_max        T  DP largest  DP g0=8  DP g0=17  DP g0=34  DP g0=67  DP g0=134  DP g0=268
+        0.001      501     5110     1000       42.09    78.87     76.69     74.45     68.70      63.46      46.90
+        0.003   167.67     1776      500       41.47    74.76     77.02    79.20*     76.28      70.21      50.64
+         0.01       51      610      200       47.97    72.88     75.21     76.19     79.09      74.10      59.75
+         0.03    17.67      276       75       52.78    75.91     74.12     74.37     77.37      74.19      63.22
+          0.1        6      160       25      55.99*    74.90     75.54     75.41     75.45      73.32      63.66
+          0.3     2.67      126        7       55.06    75.78     75.93     74.73     74.39      76.74      63.01
+            1      1.5      115        2       51.99    72.26     75.54     75.51     75.45      71.76      66.52
+    selected  DP largest group  lambda' = 0.1, T = 25, validation 55.99 %
+    selected  DP bounded        lambda' = 0.003, T = 500, g_0 = 34, validation 79.20 %
+
+  [Zipf(2.5) (X2)]  DP learners, validation accuracy (%), mean over 3 draw(s); eps = 0.5; largest user g_max = 390; lambda' grid {0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1}; g_0 grid {8, 17, 34, 67, 134, 268}; * = selected
+      lambda'    kappa    T_max        T  DP largest  DP g0=8  DP g0=17  DP g0=34  DP g0=67  DP g0=134  DP g0=268
+        0.001      501     5110     1000       41.88    76.98     74.02     72.04     66.43      61.52      46.42
+        0.003   167.67     1776      500       41.22    73.16     74.66    77.39*     74.08      68.28      50.03
+         0.01       51      610      200       47.65    71.74     73.20     74.66     77.28      71.84      59.16
+         0.03    17.67      276       75       52.46    74.79     71.92     72.56     76.08      72.19      62.44
+          0.1        6      160       25      55.72*    73.90     73.94     74.28     74.22      71.62      63.08
+          0.3     2.67      126        7       54.82    75.07     74.33     73.71     73.20      75.69      62.42
+            1      1.5      115        2       51.73    71.14     73.85     74.60     74.31      70.05      66.01
+    selected  DP largest group  lambda' = 0.1, T = 25, validation 55.72 %
+    selected  DP bounded        lambda' = 0.003, T = 500, g_0 = 34, validation 77.39 %
+
+  [Writers, eps_r at deletion time (X3)]  DP learners, validation accuracy (%), mean over 3 draw(s); eps = 0.25; largest user g_max = 134; lambda' grid {0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1}; g_0 grid {8, 17, 34, 67}; * = selected
+      lambda'    kappa    T_max        T  DP largest  DP g0=8  DP g0=17  DP g0=34  DP g0=67
+        0.001      501     5110     1000       50.50    70.53     63.37     58.85     55.93
+        0.003   167.67     1776      500       52.24    67.65     68.14     67.91     61.17
+         0.01       51      610      200       61.46    67.03     68.50     68.40     70.74
+         0.03    17.67      276       75       66.10    71.59     66.86     66.86    72.04*
+          0.1        6      160       25      66.20*    69.81     70.32     68.67     69.42
+          0.3     2.67      126        7       65.26    71.13     69.99     69.27     68.42
+            1      1.5      115        2       61.89    66.19     69.64     70.81     69.86
+    selected  DP largest group  lambda' = 0.1, T = 25, validation 66.20 %
+    selected  DP bounded        lambda' = 0.03, T = 75, g_0 = 67, validation 72.04 %
+
+================================================================================================================
+TABLE  tab:tuning  (selected hyperparameters)
+================================================================================================================
+\begin{table}[t]
+\centering
+\caption{Hyperparameters selected on validation writers: ridge parameter $\lambda'$, number of training
+steps $T$ and, for DP with bounded contributions, bound $g_0$.}
+\label{tab:tuning}
+\begin{tabular}{lccc}
+\toprule
+Groups & CoSU $(\lambda',T)$ & DP largest group $(\lambda',T)$ & DP bounded $(\lambda',T,g_0)$ \\
+\midrule
+Writers & (0.01, 200) & (0.03, 75) & (0.003, 500, 34) \\
+Zipf$(4)$ & (0.01, 200) & (0.1, 25) & (0.003, 500, 34) \\
+Zipf$(3)$ & (0.01, 200) & (0.1, 25) & (0.003, 500, 34) \\
+Zipf$(2.5)$ & (0.01, 200) & (0.1, 25) & (0.003, 500, 34) \\
+Writers, $\varepsilon_r$ at deletion time & (0.01, 200) & (0.1, 25) & (0.03, 75, 67) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+================================================================================================================
+TABLE  tab:femnist-writers
+================================================================================================================
+\begin{table}[t]
+\centering
+\caption{Writer-level deletions ($100$ requests, $\varepsilon=0.5$): test accuracy (\%) before
+any request, averaged over the requests (mean $\pm$ std over five runs), and at the worst
+request. $^\dagger$After the last request.}
+\label{tab:femnist-writers}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccr}
+\toprule
+Method & before & mean & worst & steps / request \\
+\midrule
+Non-private (no guarantee) & 88.4 & -- & -- & -- \\
+Exact retraining ($\varepsilon=0$) & -- & 88.3$^\dagger$ & -- & 200 ($100\%$) \\
+\midrule
+CoSU, $K=0.1\kappa$ & 88.4 & 81.0 $\pm$ 0.6 & 77.4 & 5 ($2.5\%$) \\
+CoSU, $K=0.3\kappa$ & 88.4 & 83.6 $\pm$ 0.3 & 80.3 & 15 ($7.5\%$) \\
+CoSU, $K=0.6\kappa$ & 88.4 & 85.9 $\pm$ $<$0.1 & 84.1 & 31 ($15.5\%$) \\
+CoSU, $K=\kappa$ & 88.4 & \textbf{87.4} $\pm$ 0.1 & 86.6 & 51 ($25.5\%$) \\
+\midrule
+DP, largest group ($g_{\max}=134$) & 76.6 & 76.6 $\pm$ 1.1 & 76.6 & 0 \\
+DP, bounded contributions ($g_0=34$) & 79.6 & 79.6 $\pm$ 1.4 & 79.6 & 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+================================================================================================================
+TEXT  Sec. 6.2: 'Figure~\ref{fig:tradeoff} and Table~\ref{tab:femnist-writers} report ...', 'Corrective steps can be traded for privacy ...', 'The right panel shows ...'
+================================================================================================================
+  number of requests                                     100
+  non-private accuracy (CoSU before any request)         88.4 %
+  exact retraining: T steps per request / accuracy       200 / 88.3 %
+  kappa, c = 1 - 1/kappa                                 51.00, 0.9804
+  CoSU K=0.1kappa                                        81.0 % +- 0.60   5 steps = 2.5% of T (T/K = 40.0)   vs non-private: -7.4 points   worst request 77.4 %
+  CoSU K=0.3kappa                                        83.6 % +- 0.27   15 steps = 7.5% of T (T/K = 13.3)   vs non-private: -4.8 points   worst request 80.3 %
+  CoSU K=0.6kappa                                        85.9 % +- 0.05   31 steps = 15.5% of T (T/K = 6.5)   vs non-private: -2.5 points   worst request 84.1 %
+  CoSU K=kappa                                           87.4 % +- 0.09   51 steps = 25.5% of T (T/K = 3.9)   vs non-private: -1.0 (unrounded: -1.07) points   worst request 86.6 %
+  exact retraining with only 5 steps (eps = 0)           79.2 %   CoSU with the same 5 steps per request: 81.0 %  (+1.8 (unrounded: +1.85) points)
+  exact retraining with only 15 steps (eps = 0)          81.1 %   CoSU with the same 15 steps per request: 83.6 %  (+2.5 points)
+  exact retraining with only 31 steps (eps = 0)          83.7 %   CoSU with the same 31 steps per request: 85.9 %  (+2.2 points)
+  exact retraining with only 51 steps (eps = 0)          85.6 %   CoSU with the same 51 steps per request: 87.4 %  (+1.8 (unrounded: +1.72) points)
+  no reuse of past noise, K=0.1kappa                     62.1 % +- 0.60   (5 steps)   vs with reuse: -18.9 points
+  no reuse of past noise, K=0.3kappa                     78.2 % +- 0.21   (15 steps)   vs with reuse: -5.4 points
+  K=kappa instead of K=0.3kappa                          36 more steps per request; noise x c^36 = 0.49 (i.e. divided by 2.04)
+
+  Middle panel -- mean accuracy (%) per privacy level (T = 200, runs: [5]):
+    eps             0.25     0.5       1       2       4
+    K=0.3kappa      72.5    83.5    87.2    88.0    88.3
+    K=kappa         84.3    87.3    88.1    88.4    88.4
+    DP largest      68.4    76.6    83.6    89.7    92.5
+    DP bounded      69.9    79.6    87.5    90.9    92.5
+  std over the runs (points):
+    K=0.3kappa      0.30    0.14    0.11    0.05    0.05
+    K=kappa         0.13    0.04    0.03    0.03    0.01
+    DP largest      1.91    1.13    0.90    0.37    0.30
+    DP bounded      1.14    1.38    1.99    1.08    0.54
+  CoSU minus the best DP learner at the same privacy level (points):
+    K=0.3kappa      +2.5    +3.8    -0.3    -2.8    -4.2
+    K=kappa        +14.4    +7.7    +0.6    -2.5    -4.1
+  DP learners, hyperparameters selected on the validation writers for every privacy level:
+    eps=0.25:  largest user: lambda' = 0.1, T = 25;   bounded: lambda' = 0.03, T = 75, g_0 = 67, keeps 59% of the data
+    eps=0.5:  largest user: lambda' = 0.03, T = 75;   bounded: lambda' = 0.003, T = 500, g_0 = 34, keeps 30% of the data
+    eps=1:  largest user: lambda' = 0.003, T = 500;   bounded: lambda' = 0.001, T = 1000, g_0 = 34, keeps 30% of the data
+    eps=2:  largest user: lambda' = 0.003, T = 500;   bounded: lambda' = 0.001, T = 1000, g_0 = 67, keeps 59% of the data
+    eps=4:  largest user: lambda' = 0.001, T = 1000;   bounded: lambda' = 0.001, T = 1000, g_0 = 67, keeps 59% of the data
+  privacy level at which CoSU is as accurate as the best DP learner at eps:
+    K=0.3kappa  eps=0.25 -> 0.25    eps=0.5 -> 0.5    eps=1 -> 2    eps=2 -> none    eps=4 -> none
+    K=kappa     eps=0.25 -> 0.25    eps=0.5 -> 0.25    eps=1 -> 1    eps=2 -> none    eps=4 -> none
+  'epsilon divided by two without losing accuracy' -- K=kappa at eps/2 vs K=0.3kappa at eps:
+    eps=0.5: K=0.3kappa -> 83.5    eps=0.25: K=kappa -> 84.3    (+0.8 (unrounded: +0.88) points)
+    eps=1: K=0.3kappa -> 87.2    eps=0.5: K=kappa -> 87.3    (+0.1 (unrounded: +0.15) points)
+    eps=2: K=0.3kappa -> 88.0    eps=1: K=kappa -> 88.1    (+0.1 points)
+    eps=4: K=0.3kappa -> 88.3    eps=2: K=kappa -> 88.4    (+0.1 (unrounded: +0.02) points)
+
+  Right panel -- propagated noise std sqrt(W_r) over 100 requests (T = 200); DP provisioned for the largest user: 0.499
+    CoSU K=0.3kappa (K=15)                               DP / CoSU: median x1.5 (min x1.4, max x2.3)   CoSU noise: 0.219 to 0.367; mean of last third / first third = 1.02
+    CoSU K=kappa (K=51)                                  DP / CoSU: median x3.1 (min x2.8, max x6.6)   CoSU noise: 0.0761 to 0.18; mean of last third / first third = 1.01
+    cumulated / counterfactual, K=0.3kappa (not plotted) x3.7 at the last request    1/(1-c^K) = 3.89  (App. D 'Price of a joint certificate')
+    cumulated / counterfactual, K=kappa (not plotted)    x1.6 at the last request    1/(1-c^K) = 1.57  (App. D 'Price of a joint certificate')
+
+================================================================================================================
+TEXT  Sec. 6.4 \paragraph{Natural users}
+================================================================================================================
+  DP, largest writer                                     76.6 % +- 1.13   (g_max = 134, lambda' = 0.03, T = 75, sigma_train = 15.1)
+  DP, bounded contributions                              79.6 % +- 1.38   (g_0 = 34, keeps 30% of the data, lambda' = 0.003, T = 500, sigma_train = 11.8)
+  CoSU K=0.1kappa vs DP bounded / DP largest             +1.4 / +4.4 points   (5 steps, 2.5% of T)
+  CoSU K=0.3kappa vs DP bounded / DP largest             +4.0 / +7.0 points   (15 steps, 7.5% of T)
+  CoSU K=0.6kappa vs DP bounded / DP largest             +6.3 / +9.3 points   (31 steps, 15.5% of T)
+  CoSU K=kappa vs DP bounded / DP largest                +7.8 (unrounded: +7.74) / +10.8 (unrounded: +10.74) points   (51 steps, 25.5% of T)
+  smallest K at least as accurate as DP bounded          K=0.1kappa (5 steps)
+
+================================================================================================================
+TABLE  tab:femnist-heterogeneity
+================================================================================================================
+\begin{table}[t]
+\centering
+\caption{Groups of variable size: accuracy (\%) averaged over the requests (mean $\pm$ std
+over five runs) for writers ($100$ requests) and for organizations of Zipf$(a)$ writers who
+    leave together ($60$ requests).}
+\label{tab:femnist-heterogeneity}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccc}
+\toprule
+Groups & $\frac{\max}{\text{mean}}$ & $g_{\max}$ & \multicolumn{2}{c}{CoSU} & \multicolumn{2}{c}{DP} \\
+ & & & $K=0.3\kappa$ & $K=\kappa$ & largest & bounded \\
+\midrule
+Writers & 1.2 & 134 & 83.6 $\pm$ 0.3 & \textbf{87.4} $\pm$ 0.1 & 76.6 $\pm$ 1.1 & 79.6 $\pm$ 1.4 \\
+Zipf$(4)$ & 3.0 & 375 & 82.4 $\pm$ 0.4 & \textbf{87.2} $\pm$ 0.1 & 58.9 $\pm$ 3.7 & 78.0 $\pm$ 1.7 \\
+Zipf$(3)$ & 2.8 & 386 & 79.1 $\pm$ 0.4 & \textbf{86.4} $\pm$ 0.1 & 58.1 $\pm$ 3.8 & 75.9 $\pm$ 2.0 \\
+Zipf$(2.5)$ & 2.5 & 390 & 76.7 $\pm$ 0.4 & \textbf{86.0} $\pm$ 0.1 & 57.8 $\pm$ 3.9 & 73.9 $\pm$ 2.4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+================================================================================================================
+TEXT  Sec. 6.4 \paragraph{Groups of coordinated users}
+================================================================================================================
+  levels                                                 Zipf(4), Zipf(3), Zipf(2.5)
+  writers per organization                               Zipf(a), truncated at 3
+  requests per level / runs                              60, 60, 60 / five
+  organizations per level                                2,244, 1,998, 1,780
+  largest group (records)                                390   (375, 386, 390)
+  largest group / mean group                             2.5 -- 3.0   (3.0, 2.8, 2.5)
+  largest request of the stream (records)                367, 365, 366
+  DP, largest group (%)                                  58.9, 58.1, 57.8   range 57.8 -- 58.9
+  DP, bounded contributions (%)                          78.0, 75.9, 73.9   range 73.9 -- 78.0   (g_0 = 34, 34, 34; kept 27%, 24%, 22%)
+  CoSU K=0.3kappa: mean (%)                              82.4, 79.1, 76.7   (K = 15, 15, 15; T = 200, 200, 200)
+  CoSU K=0.3kappa: worst request (%)                     52.2, 50.4, 51.1
+  CoSU K=0.3kappa: last request (%)                      84.5, 71.6, 78.7
+  CoSU K=kappa: mean (%)                                 87.2, 86.4, 86.0   (K = 51, 51, 51; T = 200, 200, 200)
+  CoSU K=kappa: worst request (%)                        76.2, 74.7, 75.2
+  CoSU K=kappa: last request (%)                         87.5, 85.2, 87.5
+  non-private accuracy per level (%)                     88.4, 88.4, 88.4
+  level plotted in fig:femnist-heterogeneity             Zipf(3)
+
+================================================================================================================
+TABLE  tab:femnist-eps
+================================================================================================================
+\begin{table}[t]
+\centering
+\caption{Levels chosen at deletion time ($\varepsilon_r\in\{0.25,1,4\}$ with probabilities
+$0.2,0.5,0.3$): accuracy (\%) averaged over requests, mean $\pm$ std over five runs.}
+\label{tab:femnist-eps}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lc}
+\toprule
+Method & accuracy \\
+\midrule
+CoSU, each request at its level $\varepsilon_r$ & \textbf{81.3} $\pm$ 0.4 \\
+CoSU, every request at $\varepsilon_{\min}$ & 72.6 $\pm$ 0.3 \\
+DP, largest group, $\varepsilon_{\min}$ & 68.4 $\pm$ 1.9 \\
+DP, bounded contributions ($g_0=67$), $\varepsilon_{\min}$ & 69.9 $\pm$ 1.1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+================================================================================================================
+TEXT  Sec. 6.4 \paragraph{Privacy levels chosen at deletion time}
+================================================================================================================
+  levels / probabilities / eps_min                       (0.25, 1.0, 4.0) / (0.2, 0.5, 0.3) / 0.25
+  requests / runs                                        100 / five
+  K                                                      0.3 kappa: 15 steps (on demand, lambda' = 0.01, T = 200), 15 steps (all at eps_min, lambda' = 0.01, T = 200)
+  WARNING                                                the text of the paper says K = kappa; this run uses K = 0.3 kappa (pass K_factor=1.0 to exp_eps_on_demand, or change the text)
+  levels actually drawn                                  21 x eps=0.25, 54 x eps=1, 25 x eps=4
+  CoSU, each request at its own level                    81.3 % +- 0.43
+  CoSU, every request at eps_min                         72.6 % +- 0.29   (+8.7 points for on demand)
+  DP largest / bounded                                   68.4 % / 69.9 %   -> both below 70%   (lambda' = 0.1 / 0.03, T = 25 / 75, g_0 = 67)
+
+================================================================================================================
+TEXT  Sec. 6.2: 'The certificates of existing first-order methods require more computation ...'
+================================================================================================================
+  number of single-record requests                       50
+  Descent-to-Delete: steps per request                   339 to 344  ('needs 344 steps per request')
+  Langevin Unlearning: growth per request                474 steps
+  Langevin Unlearning: exceeds a retraining from request 3
+  CoSU: steps per request                                5, 15
+  'for the same accuracy': mean accuracy                 CoSU K=5: 88.5 %   CoSU K=15: 88.5 %   D2D: 88.5 %   Langevin Unlearning: 88.5 %
+  number of requests processed by each run               CoSU K=5: 50   CoSU K=15: 50   D2D: 17   Langevin Unlearning: 5
+
+================================================================================================================
+TEXT  App. H: constants of Descent-to-Delete and Langevin Unlearning
+================================================================================================================
+  lambda' / kappa / eps / delta                          0.01 / 51.00 / 0.5 / 3.580e-06
+  T (common training length = cost of a retraining)      610
+  budget B                                               6,100 steps = 10 retrainings
+  --- Descent-to-Delete (App. H)
+  gamma = (L-m)/(L+m)                                    0.962
+  base horizon I                                         261
+  D_0 = sqrt(2 log(10) / lambda')                        21.46
+  sigma_D2D for one record (sigma_D2D,r = this x g_r)    3.06e-06   = $3.1\times10^{-6}$
+  extra steps, request 2x smaller than the previous      17.7  (rounded with the other terms; about 18)
+  extra steps, request 10x smaller than the previous     58.7  (rounded with the other terms; about 59)
+  condition on the training length, records              T >= 515: satisfied by T (T = 610); baselines trained 610 steps
+  condition on the training length, groups               T >= 400: satisfied by T (T = 610); baselines trained 610 steps
+  --- Langevin Unlearning (App. H)
+  sigma_LU / log-Sobolev constant                        1 / 'authors'  (C_LSI = 2 sigma^2 / m, as Chien et al.)
+  decay rate R  (eta m = 1/kappa)                        0.01961  (0.01961)
+  alpha* = 1 + log(1/delta)/eps                          26.1
+  predicted growth alpha* log 2 / (2R)                   461.0 steps per request
+  grid of Renyi orders                                   2 to 50000 (279 values)
+  c^T (stationarity after the common training)           5.7e-06
+  c^T_base, records (T_base = 610)                       5.7e-06   = $5.7\times10^{-6}$
+  c^T_base, groups (T_base = 610)                        5.7e-06   = $5.7\times10^{-6}$
+
+================================================================================================================
+TEXT  App. I \paragraph{Certified first-order baselines}, fig:baselines -- single-record requests ('We first consider ...')
+================================================================================================================
+  requests / sizes (records)                             50 / 1 to 1 (mean 1.0)
+  D2D publication noise                                  3.06e-06 to 3.06e-06   (max = $3.1\times10^{-6}$)
+
+  CoSU K=5
+      steps per request                                  5
+      whole stream                                       250 steps = 0.4 retrainings   (one request: 0.01 to 0.01 retraining; first request 0.01)
+      requests within the budget                         50/50 (certificate), 50/50 (run)
+      accuracy over the requests processed               88.5 % +- 0.00   (before any request 88.5 %, last processed 88.5 %, 5 runs)
+
+  CoSU K=15
+      steps per request                                  15
+      whole stream                                       750 steps = 1.2 retrainings   (one request: 0.02 to 0.02 retraining; first request 0.02)
+      requests within the budget                         50/50 (certificate), 50/50 (run)
+      accuracy over the requests processed               88.5 % +- 0.00   (before any request 88.5 %, last processed 88.5 %, 5 runs)
+
+  D2D
+      steps per request                                  339 to 344 (first request 339, last 344, mean 342.5)
+      whole stream                                       17,126 steps = 28.1 retrainings   (one request: 0.56 to 0.56 retraining; first request 0.56)
+      requests within the budget                         17/50 (certificate), 17/50 (run)
+      accuracy over the requests processed               88.5 % +- 0.00   (before any request 88.5 %, last processed 88.5 %, 5 runs)
+
+  Langevin Unlearning
+      steps per request                                  1 to 24681 (first request 1, last 24681, mean 12851.5)
+      whole stream                                       642,573 steps = 1053.4 retrainings   (one request: 0.00 to 40.46 retraining; first request 0.00)
+      first requests                                     1, 1, 965, 2155, 2707, 3258, 3757, 4293, 4832, 5299
+      requests with one step at the start                2
+      growth per request (second half of the stream)     474.3 steps
+      first request above a retraining (T steps)         3
+      requests within the budget                         5/50 (certificate), 5/50 (run)
+      accuracy over the requests processed               88.5 % +- 0.03   (before any request 88.5 %, last processed 88.5 %, 5 runs)
+    LU certificate only, sigma_LU = 1                    first request 1, last 24681; growth 474.3/request; above T from request 3; total 1053 retrainings; 5 requests within the budget
+    LU certificate only, sigma_LU = 3                    first request 1, last 23178; growth 474.3/request; above T from request 6; total 928 retrainings; 8 requests within the budget
+    LU certificate only, sigma_LU = 10                   first request 1, last 21530; growth 476.4/request; above T from request 10; total 799 retrainings; 11 requests within the budget
+
+================================================================================================================
+TEXT  App. I \paragraph{Certified first-order baselines}, fig:baselines -- writer-level requests ('On ... writer-level requests ...')
+================================================================================================================
+  requests / sizes (records)                             12 / 94 to 129 (mean 117.8)
+  requests smaller than the previous one                 4; largest ratio g_(r-1)/g_r = 1.37
+  D2D publication noise                                  2.87e-04 to 3.94e-04   (max = $3.9\times10^{-4}$)
+
+  CoSU K=5
+      steps per request                                  5
+      whole stream                                       60 steps = 0.1 retrainings   (one request: 0.01 to 0.01 retraining; first request 0.01)
+      requests within the budget                         12/12 (certificate), 12/12 (run)
+      accuracy over the requests processed               80.3 % +- 0.55   (before any request 88.5 %, last processed 78.7 %, 5 runs)
+
+  CoSU K=15
+      steps per request                                  15
+      whole stream                                       180 steps = 0.3 retrainings   (one request: 0.02 to 0.02 retraining; first request 0.02)
+      requests within the budget                         12/12 (certificate), 12/12 (run)
+      accuracy over the requests processed               83.6 % +- 0.71   (before any request 88.5 %, last processed 83.2 %, 5 runs)
+
+  CoSU K=51
+      steps per request                                  51
+      whole stream                                       612 steps = 1.0 retrainings   (one request: 0.08 to 0.08 retraining; first request 0.08)
+      requests within the budget                         12/12 (certificate), 12/12 (run)
+      accuracy over the requests processed               87.2 % +- 0.10   (before any request 88.5 %, last processed 87.0 %, 5 runs)
+
+  D2D
+      steps per request                                  339 to 349 (first request 339, last 342, mean 341.9)
+      whole stream                                       4,103 steps = 6.7 retrainings   (one request: 0.56 to 0.57 retraining; first request 0.56)
+      requests within the budget                         12/12 (certificate), 12/12 (run)
+      accuracy over the requests processed               88.5 % +- 0.00   (before any request 88.5 %, last processed 88.5 %, 5 runs)
+
+  Langevin Unlearning
+      steps per request                                  12781 to 14342 (first request 12781, last 14342, mean 13797.5)
+      whole stream                                       165,570 steps = 271.4 retrainings   (one request: 20.95 to 23.51 retraining; first request 20.95)
+      first requests                                     12781, 14024, 13988, 14084, 14110, 13207, 13306, 13447, 14056, 13964
+      requests with one step at the start                0
+      growth per request (second half of the stream)     207.2 steps
+      first request above a retraining (T steps)         1
+      requests within the budget                         0/12 (certificate), 0/12 (run)
+      accuracy over the requests processed               88.5 % +- 0.07   (before any request 88.5 %, last processed 88.5 %, 5 runs)
+    LU certificate only, sigma_LU = 1                    first request 12781, last 14342; growth 207.2/request; above T from request 1; total 271 retrainings; 0 requests within the budget
+    LU certificate only, sigma_LU = 3                    first request 9518, last 12066; growth 349.2/request; above T from request 1; total 214 retrainings; 0 requests within the budget
+    LU certificate only, sigma_LU = 10                   first request 5756, last 10103; growth 470.2/request; above T from request 1; total 159 retrainings; 1 requests within the budget
+
+================================================================================================================
+TEXT  App. I \paragraph{Numerical check of the calibration}
+================================================================================================================
+  random streams                                         100
+  all shift allocations admissible                       True
+  largest mu^2 / target mu^2                             1.000000000000578   (|ratio - 1| = 5.8e-13)
+  new noise within the bound of Corollary 1(a)           True
+  constant sizes: closed form of Corollary 1(b)          True
+  first request free iff sigma_0 at the DP level         True
+
+================================================================================================================
+TEXT  App. I \paragraph{Noise profiles}, fig:sigma-profiles
+================================================================================================================
+  T / kappa / K factors                                  200 / 51.00 / (0.1, 1.0)
+
+  profile 'writers': 60 requests, sizes 68 to 131, DP provisioned for g_max = 134
+    K=0.1kappa (K=5)                                     no reuse / Theorem 1: median x2.23 (max x2.52)   DP / CoSU: median x1.2
+    K=kappa (K=51)                                       no reuse / Theorem 1: median x1.07 (max x1.22)   DP / CoSU: median x3.1
+
+  profile 'organizations, Zipf(3)': 60 requests, sizes 45 to 365, DP provisioned for g_max = 386
+    K=0.1kappa (K=5)                                     no reuse / Theorem 1: median x1.76 (max x2.47)   DP / CoSU: median x2.3
+    K=kappa (K=51)                                       no reuse / Theorem 1: median x1.07 (max x1.50)   DP / CoSU: median x8.4
+
+  profile 'one large request': 60 requests, sizes 117 to 2340, DP provisioned for g_max = 2340
+    K=0.1kappa (K=5)                                     no reuse / Theorem 1: median x1.19 (max x2.29)   DP / CoSU: median x10.0
+    K=kappa (K=51)                                       no reuse / Theorem 1: median x1.07 (max x1.09)   DP / CoSU: median x53.9
+
+================================================================================================================
+TEXT  App. I \paragraph{Excess risk at a common regularization}, fig:writers-excess
+================================================================================================================
+  common lambda' / records n                             0.01 / 279,306
+  checkpoints r                                          10 to 100 (10 values), mean over five runs
+  CoSU K=5                                               2.2e5 to 3.4e5   = $2.2\times10^{5}$ to $3.4\times10^{5}$   (median 2.8e5)
+  CoSU K=51                                              2.1e4 to 5.6e4   = $2.1\times10^{4}$ to $5.6\times10^{4}$   (median 4.6e4)
+  DP user-level (same lambda')                           4.4e5 to 4.4e5   = $4.4\times10^{5}$ to $4.4\times10^{5}$   (median 4.4e5)
+
+================================================================================================================
+TEXT  App. I \paragraph{Excess risk and Theorem 2}, fig:excess-bound
+================================================================================================================
+  stream                                                 Zipf(3.0) organizations, 60 requests, sizes 45 to 365
+  K / T / lambda' / runs                                 51 (1.0 kappa) / 200 / 0.01 / 5
+  excess risk of CoSU: median                            5.2e4   = $5.2\times10^{4}$
+  excess risk of CoSU: largest                           2.1e5   = $2.1\times10^{5}$   (request 40, largest request so far: 365 records)
+  bound / measured: median ratio                         x78   (min x56.8, max x174)
+  bound above the measured excess at every checkpoint    True
+  no accumulation: median of second half / first half    1.77
+
+================================================================================================================
+TABLE  tab:sigma0
+================================================================================================================
+\begin{table}[t]
+\centering
+\caption{Training noise $\sigma_0$ (writer-level requests, $K=\kappa$, five runs): accuracy (\%)
+before any request and averaged over the requests, and noise of the first and of the later
+requests.}
+\label{tab:sigma0}
+\begin{tabular}{ccccc}
+\toprule
+$\sigma_0/\sigma_{\mathrm{DP}}$ & before & mean over requests & $\sigma_1$ & mean $\sigma_r$, $r\ge2$ \\
+\midrule
+0 & 88.4 & 87.4 $\pm$ 0.1 & 9.50 & 8.16 \\
+0.5 & 85.7 & 87.3 $\pm$ 0.1 & 8.00 & 8.16 \\
+1 & 78.8 & 87.4 $\pm$ 0.1 & 0 & 8.16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+================================================================================================================
+TEXT  App. I \paragraph{Training noise}
+================================================================================================================
+  lambda' / T / requests                                 0.01 / 200 / 50
+  sigma_DP (training noise, DP for the largest writer)   26.26   (g_max = 134)
+  K=1k, sigma0=0 sDP                                     before 88.4 %, mean 87.4 % +- 0.08, sigma_1 = 9.50, mean sigma_r (r >= 2) = 8.16   (5 runs)
+  K=1k, sigma0=0.5 sDP                                   before 85.7 %, mean 87.3 % +- 0.06, sigma_1 = 8.00, mean sigma_r (r >= 2) = 8.16   (5 runs)
+  K=1k, sigma0=1 sDP                                     before 78.8 %, mean 87.4 % +- 0.06, sigma_1 = 0, mean sigma_r (r >= 2) = 8.16   (5 runs)
+  K=kappa: accuracy before any request                   from 88.4 % (sigma_0 = 0 sigma_DP) to 78.8 % (sigma_0 = 1 sigma_DP)
+  K=kappa: best mean accuracy at                         sigma_0 = 1 sigma_DP
+
+================================================================================================================
+PLANNING  accuracy as a function of the noise added to the trained model (not in the paper)
+================================================================================================================
+  model                                                  trained without noise, lambda' = 0.01, T = 200; accuracy on validation writers, 8 draws per level
+  accuracy without noise                                 89.0 %
+  noise std that costs 0.5 point                         0.0841 per coordinate
+  noise std that costs 1 point                           0.0967 per coordinate
+  noise std that costs 2 points                          0.189 per coordinate
+  noise std that costs 5 points                          0.314 per coordinate
+  noise std that costs 10 points                         0.381 per coordinate
+  noise std that costs 20 points                         0.598 per coordinate
+  noise std that costs 40 points                         1.05 per coordinate
+  noise std: accuracy (%)   0.001: 89.0  0.00199: 89.0  0.00395: 89.0  0.00786: 89.0  0.0156: 89.0  0.0311: 89.0  0.0618: 88.9  0.123: 88.3  0.244: 85.2  0.486: 73.8  0.965: 52.5  1.92: 29.1  3.82: 18.9  7.59: 11.7  15.1: 8.6  30: 10.3
+
+================================================================================================================
+CHECK  accuracy predicted without training vs measured
+================================================================================================================
+  predicted from the noise calibration and the sensitivity curve (validation writers), against the runs (test writers);
+  the two sets of writers differ, so compare the losses with respect to the model without noise.
+  X1 writers, K=0.1kappa                                 mean: predicted 77.9 (-11.1), measured 81.0 (-7.4)   worst request: predicted 75.7 (-13.3), measured 77.4 (-11.0)
+  X1 writers, K=0.3kappa                                 mean: predicted 82.7 (-6.3), measured 83.6 (-4.8)   worst request: predicted 80.0 (-9.0), measured 80.3 (-8.2)
+  X1 writers, K=0.6kappa                                 mean: predicted 85.7 (-3.3), measured 85.9 (-2.5)   worst request: predicted 84.9 (-4.1), measured 84.1 (-4.4)
+  X1 writers, K=kappa                                    mean: predicted 87.8 (-1.2), measured 87.4 (-1.1)   worst request: predicted 87.3 (-1.7), measured 86.6 (-1.9)
+  X1 writers, K=0.1kappa (no reuse)                      mean: predicted 55.4 (-33.6), measured 62.1 (-26.3)   worst request: predicted 52.0 (-37.0), measured 55.5 (-32.9)
+  X1 writers, K=0.3kappa (no reuse)                      mean: predicted 74.4 (-14.6), measured 78.2 (-10.2)   worst request: predicted 71.9 (-17.1), measured 74.4 (-14.1)
+  X2 Zipf(4), K=0.3kappa                                 mean: predicted 80.8 (-8.1), measured 82.4 (-6.1)   worst request: predicted 49.5 (-39.5), measured 52.2 (-36.3)
+  X2 Zipf(4), K=kappa                                    mean: predicted 87.5 (-1.5), measured 87.2 (-1.3)   worst request: predicted 72.9 (-16.1), measured 76.2 (-12.2)
+  X2 Zipf(3), K=0.3kappa                                 mean: predicted 76.5 (-12.5), measured 79.1 (-9.4)   worst request: predicted 49.9 (-39.1), measured 50.4 (-38.1)
+  X2 Zipf(3), K=kappa                                    mean: predicted 86.5 (-2.5), measured 86.4 (-2.0)   worst request: predicted 73.0 (-16.0), measured 74.7 (-13.8)
+  X2 Zipf(2.5), K=0.3kappa                               mean: predicted 73.4 (-15.6), measured 76.7 (-11.8)   worst request: predicted 49.6 (-39.4), measured 51.1 (-37.4)
+  X2 Zipf(2.5), K=kappa                                  mean: predicted 85.9 (-3.1), measured 86.0 (-2.5)   worst request: predicted 72.9 (-16.0), measured 75.2 (-13.2)
+
+================================================================================================================
+CAPTIONS  number of runs and requests of every experiment
+================================================================================================================
+  X1 (fig:tradeoff left, tab:femnist-writers)            five runs, 100 requests
+  E1 (fig:tradeoff middle)                               five runs
+  X2 (fig/tab:femnist-heterogeneity)                     five runs, 60, 60, 60 requests
+  X3 (tab:femnist-eps)                                   five runs, 100 requests
+  A2 (fig:excess-bound)                                  5 runs
+  A3 records (fig:baselines)                             five runs, 50 requests
+  A3 groups (fig:baselines)                              five runs, 12 requests
+  S0 (tab:sigma0)                                        five runs
+  fig:writers-excess                                     five runs
+
+================================================================================================================
+TEXT  App. J \paragraph{Compute}
+================================================================================================================
+  selection of lambda' and T                             4.9 min
+  X1                                                     4.3 min
+  E1                                                     9.6 min
+  NREF                                                   0.0 min
+  X2                                                     5.8 min
+  X3                                                     1.3 min
+  A1 check                                               0.0 min
+  A1 profiles                                            0.0 min
+  A2                                                     0.6 min
+  A3                                                     3.4 min
+  S0                                                     1.2 min
+  total                                                  31 min
+  threads / device                                       4 / cpu (of this session, not necessarily of the runs)
+
+================================================================================================================
+CHECK  accuracy (%) averaged over the requests, one value per run
+================================================================================================================
+  writers      CoSU K=5                      80.64  80.44  81.38  81.87  80.71
+  writers      CoSU K=5 (local)              62.53  62.57  61.47  61.41  62.47
+  writers      CoSU K=15                     83.88  83.81  83.31  83.38  83.78
+  writers      CoSU K=15 (local)             78.32  78.50  78.27  78.15  77.93
+  writers      CoSU K=31                     85.91  85.90  85.82  85.87  85.96
+  writers      CoSU K=51                     87.46  87.26  87.30  87.36  87.45
+  writers      DP user-level                 77.41  77.16  76.41  77.41  74.76
+  writers      DP bounded                    80.18  77.62  81.24  78.98  80.08
+  Zipf(4)      CoSU 0.3k                     82.73  82.77  81.79  82.40  82.21
+  Zipf(4)      CoSU 1k                       87.24  87.10  87.10  87.17  87.26
+  Zipf(4)      DP user-level                 63.03  54.00  59.18  56.65  61.78
+  Zipf(4)      DP bounded                    78.74  75.56  80.07  77.03  78.51
+  Zipf(3)      CoSU 0.3k                     79.40  79.31  78.51  78.76  79.38
+  Zipf(3)      CoSU 1k                       86.49  86.26  86.42  86.40  86.50
+  Zipf(3)      DP user-level                 62.36  53.01  58.36  55.82  61.16
+  Zipf(3)      DP bounded                    76.99  72.97  78.20  74.94  76.35
+  Zipf(2.5)    CoSU 0.3k                     76.94  77.08  76.51  76.56  76.19
+  Zipf(2.5)    CoSU 1k                       86.11  85.89  85.95  85.91  86.06
+  Zipf(2.5)    DP user-level                 62.08  52.60  58.10  55.50  60.84
+  Zipf(2.5)    DP bounded                    75.27  70.74  76.90  72.66  74.04
+  eps          CoSU, eps_r on demand         81.80  81.31  81.07  80.77  81.70
+  eps          CoSU, all at eps_min          72.59  73.01  72.72  72.50  72.23
+  eps          DP user-level                 70.36  66.24  68.50  66.59  70.07
+  eps          DP bounded                    70.24  70.70  68.21  71.08  69.46

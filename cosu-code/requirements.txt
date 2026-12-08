@@ -1,0 +1,11 @@
+# Python >= 3.11
+numpy>=2.0          # np.trapezoid
+torch>=2.2
+torchvision>=0.17   # ImageNet weights of ResNet-18 (feature map)
+matplotlib>=3.8
+pandas>=2.0
+scipy>=1.11
+tqdm>=4.65
+pyarrow>=14         # reads the FEMNIST parquet file
+pillow>=10          # decodes the FEMNIST images
+jupyter             # to run the notebook
